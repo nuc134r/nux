@@ -1,21 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tab_switcher/tab_switcher.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../app/router.dart';
 import '../../../core/db/database.dart';
+import '../../../core/log/log.dart';
 import '../../../core/widgets/nux_menu.dart';
 import '../../../l10n/l10n.dart';
+import '../../workspace/data/tab_factory.dart';
+import '../../workspace/data/workspace.dart';
 import '../../workspace/domain/nux_tab.dart';
+import '../data/browser_repository.dart';
 import '../domain/address.dart';
+import '../domain/login_script.dart';
+import 'browser_dialogs.dart';
 
-/// A web page in a tab: an address bar, the page, and Back / Forward / Reload in ⋮. Mostly for what nux
-/// forwards to `localhost`, but any site works. The page (with its history) lives in the tab object.
+/// A web page in a tab: the page, and Back / Forward / Reload, bookmarks and saved logins in ⋮; the
+/// address is edited from the header. Mostly for what nux forwards to `localhost`, but any site works.
+/// The page (with its history) lives in the tab object.
+///
+/// Logins: a sent login form is offered for saving (a snackbar), and saved logins fill the page's login
+/// form when it shows up; HTTP authentication asks with a dialog and can remember too.
 class BrowserTab extends NuxTab {
-  BrowserTab({required this._url, String? id}) : id = id ?? 'browser:${newId()}';
+  BrowserTab(this._ref, {required this._url, String? id}) : id = id ?? 'browser:${newId()}';
 
   static const kindName = 'browser';
+
+  final Ref _ref;
 
   @override
   final String id;
@@ -24,12 +39,24 @@ class BrowserTab extends NuxTab {
   String? _title;
   int progress = 100;
 
+  /// The page's widget, while it is shown (for snackbars and dialogs).
+  BuildContext? _viewContext;
+
+  /// HTTP authentications answered on this page load (`origin|realm`): asked again means wrong.
+  final _authAnswered = <String>{};
+
+  /// A login the snackbar offers to save (not offered twice).
+  String? _offered;
+
   /// Null where web views do not exist (tests, desktop for now).
   late final WebViewController? controller = WebViewPlatform.instance == null ? null : _create();
+
+  WebLoginRepository get _logins => _ref.read(webLoginRepositoryProvider);
 
   WebViewController _create() {
     final c = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..addJavaScriptChannel(loginChannel, onMessageReceived: (m) => _typedLogin(m.message))
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (p) {
@@ -42,9 +69,12 @@ class BrowserTab extends NuxTab {
           },
           onPageFinished: (url) async {
             _url = url;
+            _authAnswered.clear();
             _title = await controller?.getTitle();
             notifyListeners();
+            await _runLoginScript(url);
           },
+          onHttpAuthRequest: _httpAuth,
         ),
       );
     if (_url.isNotEmpty) c.loadRequest(Uri.parse(_url));
@@ -59,6 +89,109 @@ class BrowserTab extends NuxTab {
     _title = null;
     controller?.loadRequest(uri);
     notifyListeners();
+  }
+
+  /// Watches the page's login forms; fills them with [login] (or the site's most recently used one).
+  Future<void> _runLoginScript(String url, {WebLogin? login, bool force = false}) async {
+    final c = controller;
+    final origin = webOrigin(url);
+    if (c == null) return;
+    WebCredential? fill;
+    if (origin != null) {
+      try {
+        login ??= (await _logins.find(origin)).firstOrNull;
+        if (login != null) fill = await _logins.credential(login);
+      } catch (e) {
+        _ref.read(logProvider).w('browser', 'saved logins: $e');
+      }
+    }
+    try {
+      await c.runJavaScript(
+        loginScript(
+          origin: fill == null ? null : Uri.parse(url).origin,
+          username: fill?.username,
+          password: fill?.password,
+          force: force,
+        ),
+      );
+    } catch (e) {
+      // Pages that forbid scripts (or are gone already).
+      _ref.read(logProvider).d('browser', 'login script: $e');
+    }
+  }
+
+  /// Fills the page's login form with [login] (from the menu: also over what is typed).
+  Future<void> fillLogin(WebLogin login) async {
+    await _runLoginScript(_url, login: login, force: true);
+    await _logins.touch(login.id);
+  }
+
+  /// The page sent a login: offers to save it when it is new or its password changed.
+  Future<void> _typedLogin(String message) async {
+    final typed = parseLoginMessage(message);
+    final origin = typed == null ? null : webOrigin(typed.url);
+    if (typed == null || origin == null) return;
+    final saved = (await _logins.find(origin)).where((l) => l.username == typed.username).firstOrNull;
+    if (saved != null) {
+      if (await _logins.password(saved.id) == typed.password) return _logins.touch(saved.id);
+    }
+    final key = '$origin|${typed.username}|${typed.password}';
+    final context = _viewContext;
+    if (key == _offered || context == null || !context.mounted) return;
+    _offered = key;
+    final l10n = context.l10n;
+    final site = originLabel(origin);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 10),
+          content: Text(
+            saved == null
+                ? l10n.saveLoginQuestion(site)
+                : l10n.updateLoginQuestion(typed.username.isEmpty ? l10n.noUsername : typed.username, site),
+          ),
+          action: SnackBarAction(
+            label: saved == null ? l10n.save : l10n.update,
+            onPressed: () async {
+              await _logins.save(origin, typed.username, typed.password);
+              messenger.showSnackBar(SnackBar(content: Text(l10n.loginSaved)));
+            },
+          ),
+        ),
+      );
+  }
+
+  /// HTTP authentication: the saved login first, then (or when it was wrong) a dialog.
+  Future<void> _httpAuth(HttpAuthRequest request) async {
+    final page = Uri.tryParse(_url);
+    final origin =
+        (page != null && page.host == request.host ? webOrigin(_url) : null) ?? webOrigin('http://${request.host}')!;
+    final realm = request.realm ?? '';
+    final key = '$origin|$realm';
+    final retry = !_authAnswered.add(key);
+    final saved = (await _logins.find(origin, httpAuth: true, realm: realm)).firstOrNull;
+    final savedCredential = saved == null ? null : await _logins.credential(saved);
+    if (!retry && savedCredential != null) {
+      await _logins.touch(saved!.id);
+      return request.onProceed(WebViewCredential(user: savedCredential.username, password: savedCredential.password));
+    }
+    final context = _viewContext ?? rootNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return request.onCancel();
+    final answer = await showDialog<HttpLoginAnswer>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => HttpLoginDialog(
+        site: originLabel(origin),
+        realm: realm,
+        username: savedCredential?.username ?? '',
+        wrong: retry,
+      ),
+    );
+    if (answer == null) return request.onCancel();
+    if (answer.remember) await _logins.save(origin, answer.username, answer.password, httpAuth: true, realm: realm);
+    request.onProceed(WebViewCredential(user: answer.username, password: answer.password));
   }
 
   @override
@@ -93,6 +226,15 @@ class BrowserTab extends NuxTab {
   List<NuxMenuItem> menuEntries(BuildContext context) {
     final l10n = context.l10n;
     final c = controller;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final bookmarks = container.read(webBookmarksProvider).value ?? const <WebBookmark>[];
+    final bookmark = bookmarks.where((b) => b.url == _url).firstOrNull;
+    final origin = webOrigin(_url);
+    final logins = [
+      for (final l in container.read(webLoginsProvider).value ?? const <WebLogin>[])
+        if (!l.httpAuth && l.origin == origin) l,
+    ];
+    String userLabel(WebLogin l) => l.username.isEmpty ? l10n.noUsername : l.username;
     return [
       // Back, Forward and Reload on one line.
       NuxMenuIcons([
@@ -105,6 +247,58 @@ class BrowserTab extends NuxTab {
         ),
         NuxMenuIcon(icon: Icons.refresh, tooltip: l10n.reloadPage, enabled: c != null, onSelected: () => c?.reload()),
       ]),
+      const NuxMenuDivider(),
+      if (bookmark == null)
+        NuxMenuAction(
+          icon: Icons.star_border,
+          label: l10n.addBookmark,
+          enabled: _url.isNotEmpty,
+          onSelected: () => editBookmark(context, name: title, url: _url),
+        )
+      else
+        NuxMenuAction(
+          icon: Icons.star,
+          label: l10n.editBookmark,
+          hint: bookmark.name,
+          onSelected: () => editBookmark(context, bookmark: bookmark),
+        ),
+      NuxMenuSubmenu(
+        icon: Icons.bookmarks_outlined,
+        label: l10n.bookmarks,
+        items: [
+          for (final b in bookmarks)
+            NuxMenuAction(
+              icon: Icons.bookmark_border,
+              label: b.name,
+              checked: b.url == _url,
+              onSelected: () => go(b.url),
+            ),
+          if (bookmarks.isNotEmpty) const NuxMenuDivider(),
+          NuxMenuAction(icon: Icons.tune, label: l10n.browserData, onSelected: () => context.push(Routes.browserData)),
+        ],
+      ),
+      if (logins.length == 1)
+        NuxMenuAction(
+          icon: Icons.password,
+          label: l10n.fillLogin,
+          hint: userLabel(logins.single),
+          enabled: c != null,
+          onSelected: () => fillLogin(logins.single),
+        )
+      else if (logins.length > 1)
+        NuxMenuSubmenu(
+          icon: Icons.password,
+          label: l10n.fillLogin,
+          items: [
+            for (final l in logins)
+              NuxMenuAction(
+                icon: Icons.person_outline,
+                label: userLabel(l),
+                enabled: c != null,
+                onSelected: () => fillLogin(l),
+              ),
+          ],
+        ),
       const NuxMenuDivider(),
       NuxMenuAction(
         icon: Icons.open_in_new,
@@ -122,25 +316,27 @@ class BrowserTab extends NuxTab {
   }
 }
 
-class _BrowserView extends StatefulWidget {
+class _BrowserView extends ConsumerStatefulWidget {
   const _BrowserView({required this.tab});
 
   final BrowserTab tab;
 
   @override
-  State<_BrowserView> createState() => _BrowserViewState();
+  ConsumerState<_BrowserView> createState() => _BrowserViewState();
 }
 
-class _BrowserViewState extends State<_BrowserView> {
+class _BrowserViewState extends ConsumerState<_BrowserView> {
   @override
   void initState() {
     super.initState();
     widget.tab.addListener(_changed);
+    widget.tab._viewContext = context;
   }
 
   @override
   void dispose() {
     widget.tab.removeListener(_changed);
+    if (widget.tab._viewContext == context) widget.tab._viewContext = null;
     super.dispose();
   }
 
@@ -148,6 +344,9 @@ class _BrowserViewState extends State<_BrowserView> {
 
   @override
   Widget build(BuildContext context) {
+    // Loaded while a page is shown: the tab's menu reads them.
+    ref.watch(webBookmarksProvider);
+    ref.watch(webLoginsProvider);
     final l10n = context.l10n;
     final tab = widget.tab;
     final c = tab.controller;
@@ -175,32 +374,7 @@ class _BrowserViewState extends State<_BrowserView> {
 }
 
 /// Opens [url] in a new browser tab.
-void openBrowserTab(TabSwitcherController tabs, String url) => tabs.open(BrowserTab(url: url));
-
-/// Asks for an address (or words to search); null when cancelled.
-Future<String?> askAddress(BuildContext context, {String initial = ''}) async {
-  final l10n = context.l10n;
-  final text = TextEditingController(text: initial)
-    ..selection = TextSelection(baseOffset: 0, extentOffset: initial.length);
-  final result = await showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.browser),
-      content: TextField(
-        controller: text,
-        autofocus: true,
-        autocorrect: false,
-        keyboardType: TextInputType.url,
-        textInputAction: TextInputAction.go,
-        decoration: InputDecoration(hintText: l10n.addressHint, prefixIcon: const Icon(Icons.public, size: 18)),
-        onSubmitted: (v) => Navigator.pop(context, v),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, text.text), child: Text(l10n.open)),
-      ],
-    ),
-  );
-  // Not disposed here: the dialog's closing animation still uses it (it is collected with the dialog).
-  return result == null || result.trim().isEmpty ? null : result;
+void openBrowserTab(BuildContext context, String url) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  container.read(workspaceProvider).open(container.read(tabFactoryProvider).browser(url));
 }

@@ -80,6 +80,7 @@
       }
     }
   },
+  "addBookmark": "Bookmark this page",
   "addForward": "Add forwarding",
   "addHost": "Add host",
   "addKey": "Add key",
@@ -139,6 +140,7 @@
   "batteryOn": "Unrestricted: Android leaves background connections running",
   "binaryOrEmptyDiff": "Nothing to show (binary file or only mode changes)",
   "blame": "Blame",
+  "bookmarkAdded": "Bookmarked",
   "bookmarkFolder": "Bookmark this folder",
   "bookmarks": "Bookmarks",
   "branchName": "Branch name",
@@ -153,6 +155,8 @@
   "branches": "Branches",
   "browseFiles": "Browse files",
   "browser": "Browser",
+  "browserData": "Bookmarks and logins",
+  "browserDataHint": "Of the in-app browser",
   "bytesCount": "{bytes} bytes",
   "@bytesCount": {
     "placeholders": {
@@ -258,6 +262,7 @@
       }
     }
   },
+  "copyPassword": "Copy password",
   "copyPath": "Copy path",
   "create": "Create",
   "currentPassphrase": "Current passphrase",
@@ -396,6 +401,17 @@
       }
     }
   },
+  "deleteLoginTitle": "Delete the login of {user} for {site}?",
+  "@deleteLoginTitle": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "deleteProxyBody": "Nothing goes through it.",
   "deleteProxyTitle": "Delete {name}?",
   "@deleteProxyTitle": {
@@ -485,6 +501,7 @@
   "duplicateTab": "New terminal on this host",
   "edit": "Edit",
   "editAsText": "Edit as text",
+  "editBookmark": "Edit bookmark",
   "editForward": "Edit forwarding",
   "editHost": "Edit host",
   "editKey": "Key",
@@ -636,6 +653,7 @@
       }
     }
   },
+  "fillLogin": "Fill login",
   "find": "Find",
   "fingerprint": "Fingerprint",
   "folderEmpty": "This folder is empty",
@@ -912,6 +930,16 @@
       }
     }
   },
+  "httpAuth": "HTTP authentication",
+  "httpAuthTitle": "Sign in to {site}",
+  "@httpAuthTitle": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "httpAuthWrong": "Wrong username or password",
   "imageUnreadable": "This image could not be decoded",
   "importAction": "Import",
   "importFormatsHint": "OpenSSH, PEM, PKCS#8 or PuTTY (.ppk)",
@@ -1083,6 +1111,7 @@
   "logTileHint": "What nux did, for finding problems: size, preview, share",
   "logTitle": "Log",
   "logWarnings": "Warnings",
+  "loginSaved": "Login saved",
   "markResolved": "Save and mark resolved",
   "matchCase": "Match case",
   "merge": "Merge",
@@ -1116,6 +1145,7 @@
       }
     }
   },
+  "newBookmark": "Add bookmark",
   "newBranch": "New branch",
   "newBrowserTab": "New browser tab",
   "newFolder": "New folder",
@@ -1125,6 +1155,8 @@
   "newTag": "New tag",
   "newWorkspace": "New workspace",
   "next": "Next",
+  "noBookmarksHint": "Bookmark a page from the ⋮ menu of a browser tab",
+  "noBookmarksYet": "No bookmarks yet",
   "noChanges": "No changes",
   "noColor": "No colour",
   "noCommits": "No commits yet",
@@ -1137,11 +1169,13 @@
   "noPreview": "No preview",
   "noProxiesHint": "A SOCKS5 proxy for the hosts you choose and for ZeroTier, with or without a login.",
   "noProxiesYet": "No proxies yet",
+  "noSavedLogins": "Logins you save in browser tabs show up here",
   "noStashes": "Nothing stashed",
   "noTabs": "No open tabs",
   "noTabsHint": "Open the hosts list or connect to a server.",
   "noTags": "No tags",
   "noTransfers": "No transfers",
+  "noUsername": "(no username)",
   "noWebView": "Web pages are not shown on this device",
   "noWorkspace": "No workspace",
   "noWorkspaceCard": "The open tabs belong to no workspace",
@@ -1348,6 +1382,7 @@
   "reload": "Reload",
   "reloadPage": "Reload",
   "rememberForWorkspace": "Remember for this workspace",
+  "rememberLogin": "Remember",
   "rememberUntilClosed": "Remember until nux is closed",
   "removeBookmark": "Remove bookmark",
   "removeKey": "Remove",
@@ -1380,6 +1415,14 @@
   "saveAs": "Save as…",
   "saveAsRoot": "Save as root",
   "saveLogToFolder": "Save to folder",
+  "saveLoginQuestion": "Save the login for {site}?",
+  "@saveLoginQuestion": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "savePassword": "Save password",
   "savePasswordHint": "Kept in the device's secure storage",
   "saveWithEncoding": "Save with encoding",
@@ -1407,6 +1450,7 @@
       }
     }
   },
+  "savedLogins": "Saved logins",
   "searchHosts": "Search hosts",
   "searchInFiles": "Search in files",
   "searchInFilesHint": "Text to find",
@@ -1699,6 +1743,17 @@
     }
   },
   "updateInstalling": "Opening the installer…",
+  "updateLoginQuestion": "Update the password of {user} for {site}?",
+  "@updateLoginQuestion": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "updatePermission": "Allow nux to install apps, then try again",
   "updateTo": "Update to {version}",
   "@updateTo": {
@@ -1730,6 +1785,7 @@
       }
     }
   },
+  "urlField": "Address",
   "useKey": "Use this key",
   "useKeyFor": "Sign in to {name} with this key from now on?",
   "@useKeyFor": {

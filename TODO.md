@@ -126,6 +126,13 @@ Decisions and rationale: [`docs/PLAN.md`](docs/PLAN.md).
 - [ ] Merge `zerotier_sockets` branch `ccr-783143cb-q5j6gb` (patch 0005) and pin nux to the merged commit
 - [ ] Proxy for in-app updates and the browser tab (WebView `ProxyController`)
 
+## M3c — In-app browser: bookmarks and logins
+- [x] Bookmarks (`WebBookmarks`, schema v10): tab ⋮, address dialog, forwarding menu (pages on its port), Settings screen
+- [x] Saved form logins (`WebLogins`, password in `SecretStore` as `web:<id>`): injected script reports sent logins on
+  the `NuxLogin` channel and fills forms (also late ones, via MutationObserver); keyed by `scheme://host:port`
+- [x] HTTP authentication dialog with Remember
+- [ ] Check on a device: Android autofill services (password managers) inside the web view
+
 ## M9 — Polish / research
 - [x] New icons: nux wordmark (launcher, adaptive + themed), n (notification), from icons/*.svg
 - [x] Web browser tab (PLAN §5): address bar, back/forward/reload, restore URL; [ ] downloads to transfers

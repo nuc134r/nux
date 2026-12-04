@@ -80,6 +80,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get addBookmark => 'Добавить в закладки';
+
+  @override
   String get addForward => 'Добавить проброс';
 
   @override
@@ -206,6 +209,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get blame => 'Авторы строк';
 
   @override
+  String get bookmarkAdded => 'Добавлено в закладки';
+
+  @override
   String get bookmarkFolder => 'Добавить папку в закладки';
 
   @override
@@ -227,6 +233,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get browser => 'Браузер';
+
+  @override
+  String get browserData => 'Закладки и логины';
+
+  @override
+  String get browserDataHint => 'Встроенного браузера';
 
   @override
   String bytesCount(String bytes) {
@@ -403,6 +415,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get copyPassword => 'Скопировать пароль';
+
+  @override
   String get copyPath => 'Копировать путь';
 
   @override
@@ -536,6 +551,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String deleteKeyUsed(String names) {
     return 'Закрытый ключ будет стёрт с устройства и убран из этих хостов: $names. Если копии нет, восстановить его будет нельзя.';
+  }
+
+  @override
+  String deleteLoginTitle(String user, String site) {
+    return 'Удалить логин $user для $site?';
   }
 
   @override
@@ -675,6 +695,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editAsText => 'Изменить как текст';
+
+  @override
+  String get editBookmark => 'Изменить закладку';
 
   @override
   String get editForward => 'Изменить проброс';
@@ -822,6 +845,9 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fillLogin => 'Заполнить логин';
 
   @override
   String get find => 'Найти';
@@ -1202,6 +1228,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get httpAuth => 'HTTP-аутентификация';
+
+  @override
+  String httpAuthTitle(String site) {
+    return 'Вход на $site';
+  }
+
+  @override
+  String get httpAuthWrong => 'Неверное имя пользователя или пароль';
+
+  @override
   String get imageUnreadable => 'Не удалось открыть изображение';
 
   @override
@@ -1483,6 +1520,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get logWarnings => 'Предупреждения';
 
   @override
+  String get loginSaved => 'Логин сохранён';
+
+  @override
   String get markResolved => 'Сохранить и отметить решённым';
 
   @override
@@ -1532,6 +1572,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get newBookmark => 'Добавить закладку';
+
+  @override
   String get newBranch => 'Новая ветка';
 
   @override
@@ -1557,6 +1600,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get next => 'Следующее';
+
+  @override
+  String get noBookmarksHint => 'Добавьте страницу из меню ⋮ вкладки браузера';
+
+  @override
+  String get noBookmarksYet => 'Закладок пока нет';
 
   @override
   String get noChanges => 'Изменений нет';
@@ -1598,6 +1647,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noProxiesYet => 'Прокси пока нет';
 
   @override
+  String get noSavedLogins =>
+      'Здесь появятся логины, сохранённые во вкладках браузера';
+
+  @override
   String get noStashes => 'Ничего не спрятано';
 
   @override
@@ -1611,6 +1664,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get noTransfers => 'Передач нет';
+
+  @override
+  String get noUsername => '(без имени)';
 
   @override
   String get noWebView => 'На этом устройстве веб-страницы не показываются';
@@ -2036,6 +2092,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rememberForWorkspace => 'Запомнить для этой рабочей области';
 
   @override
+  String get rememberLogin => 'Запомнить';
+
+  @override
   String get rememberUntilClosed => 'Запомнить, пока nux открыт';
 
   @override
@@ -2121,6 +2180,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get saveLogToFolder => 'Сохранить в папку';
 
   @override
+  String saveLoginQuestion(String site) {
+    return 'Сохранить логин для $site?';
+  }
+
+  @override
   String get savePassword => 'Сохранить пароль';
 
   @override
@@ -2143,6 +2207,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String savedFile(String name) {
     return 'Сохранено: $name';
   }
+
+  @override
+  String get savedLogins => 'Сохранённые логины';
 
   @override
   String get searchHosts => 'Поиск хостов';
@@ -2669,6 +2736,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateInstalling => 'Открываем установщик…';
 
   @override
+  String updateLoginQuestion(String user, String site) {
+    return 'Обновить пароль $user для $site?';
+  }
+
+  @override
   String get updatePermission =>
       'Разрешите nux устанавливать приложения и попробуйте снова';
 
@@ -2719,6 +2791,9 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get urlField => 'Адрес';
 
   @override
   String get useKey => 'Использовать ключ';

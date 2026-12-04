@@ -7,9 +7,9 @@ import '../../../core/db/database.dart';
 import '../../../core/widgets/nux_menu.dart';
 import '../../../core/widgets/widgets.dart' show showSnack;
 import '../../../l10n/l10n.dart';
+import '../../browser/data/browser_repository.dart';
 import '../../browser/domain/address.dart';
 import '../../browser/presentation/browser_tab.dart';
-import '../../workspace/data/workspace.dart';
 import '../../files/domain/file_listing.dart';
 import '../../ssh/data/ssh_connector.dart';
 import '../../ssh/presentation/ssh_errors.dart';
@@ -112,6 +112,7 @@ class ForwardingRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final manager = ref.watch(forwardingManagerProvider);
+    final bookmarks = ref.watch(webBookmarksProvider).value ?? const [];
     final name = rule.name;
     final ports = theme.textTheme.bodyMedium?.copyWith(
       color: name == null ? scheme.onSurface : scheme.onSurfaceVariant,
@@ -142,9 +143,21 @@ class ForwardingRow extends ConsumerWidget {
                 enabled: s.on || manager.clashWith(rule) == null,
                 onSelected: () {
                   if (!s.on) manager.start(rule);
-                  openBrowserTab(ref.read(workspaceProvider), '${forwardedPortUri(rule.bindPort)}');
+                  openBrowserTab(context, '${forwardedPortUri(rule.bindPort)}');
                 },
               ),
+            // Bookmarked pages on this port (e.g. its admin page), opened the same way.
+            if (rule.forwardKind != ForwardKind.remote)
+              for (final b in bookmarks.where((b) => isForwardedPortUrl(b.url, rule.bindPort)))
+                NuxMenuAction(
+                  icon: Icons.bookmark_border,
+                  label: b.name,
+                  enabled: s.on || manager.clashWith(rule) == null,
+                  onSelected: () {
+                    if (!s.on) manager.start(rule);
+                    openBrowserTab(context, b.url);
+                  },
+                ),
             NuxMenuAction(
               icon: Icons.edit_outlined,
               label: l10n.edit,

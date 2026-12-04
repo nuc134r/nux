@@ -8,6 +8,7 @@ import '../features/forwarding/presentation/forward_rule_editor.dart';
 import '../features/identities/presentation/generate_key_screen.dart';
 import '../features/identities/presentation/identities_screen.dart';
 import '../features/identities/presentation/identity_screen.dart';
+import '../features/browser/presentation/browser_data_screen.dart';
 import '../features/proxy/presentation/proxies_screen.dart';
 import '../core/keys/key_bar_layout.dart';
 import '../features/settings/presentation/appearance_screen.dart';
@@ -39,6 +40,7 @@ abstract final class Routes {
   static const newKey = '/keys/new';
   static String key(String id) => '/keys/$id';
   static const knownHosts = '/known-hosts';
+  static const browserData = '/browser';
   static const proxies = '/proxies';
   static const newProxy = '/proxies/new';
   static String proxy(String id) => '/proxies/$id';
@@ -66,6 +68,7 @@ abstract final class Routes {
     newKey,
     key('sample'),
     knownHosts,
+    browserData,
     proxies,
     newProxy,
     proxy('sample'),
@@ -105,6 +108,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen(Routes.newKey, (state) => const GenerateKeyScreen()),
       _screen('/keys/:id', (state) => IdentityScreen(identityId: state.pathParameters['id']!)),
       _screen(Routes.knownHosts, (state) => const KnownHostsScreen()),
+      _screen(Routes.browserData, (state) => const BrowserDataScreen()),
       _screen(Routes.proxies, (state) => const ProxiesScreen()),
       _screen(Routes.newProxy, (state) => const ProxyEditorScreen()),
       _screen('/proxies/:id', (state) => ProxyEditorScreen(proxyId: state.pathParameters['id'])),

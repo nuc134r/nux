@@ -101,6 +101,13 @@ class SettingsScreen extends ConsumerWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(Routes.proxies),
               ),
+              ListTile(
+                leading: const Icon(Icons.bookmarks_outlined),
+                title: Text(l10n.browserData),
+                subtitle: Text(l10n.browserDataHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.browserData),
+              ),
             ],
           ),
           Island(

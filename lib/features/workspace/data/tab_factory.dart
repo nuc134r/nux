@@ -19,6 +19,8 @@ class TabFactory {
 
   HostsTab hosts() => HostsTab();
 
+  BrowserTab browser(String url) => BrowserTab(_ref, url: url);
+
   /// A shell on [connectionId], starting in [directory] when given.
   TerminalTab terminal(String connectionId, {String? directory}) =>
       TerminalTab(_ref, connectionId: connectionId, directory: directory);
@@ -54,7 +56,7 @@ class TabFactory {
     final args = (json['args'] as Map?)?.cast<String, Object?>() ?? const {};
     return switch (json['kind']) {
       HostsTab.kindName => HostsTab(),
-      BrowserTab.kindName when id != null && args['url'] is String => BrowserTab(url: args['url']! as String, id: id),
+      BrowserTab.kindName when id != null && args['url'] is String => BrowserTab(_ref, url: args['url']! as String, id: id),
       TerminalTab.kindName when id != null && args['connectionId'] is String => TerminalTab(
         _ref,
         connectionId: args['connectionId']! as String,

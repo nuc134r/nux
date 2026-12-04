@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const NuxApp()));
     await settle(tester);
 
-    final tab = BrowserTab(url: '');
+    final tab = c.read(tabFactoryProvider).browser('');
     c.read(workspaceProvider).open(tab);
     await settle(tester);
     expect(find.text('Web pages cannot be shown here'), findsOneWidget, reason: 'no web view in tests');

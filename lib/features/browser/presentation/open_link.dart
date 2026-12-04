@@ -11,7 +11,6 @@ import 'browser_tab.dart';
 /// app (or just copy it). Other schemes are ignored.
 Future<void> askOpenLink(BuildContext context, Uri uri) async {
   if (uri.scheme != 'http' && uri.scheme != 'https') return;
-  final tabs = ProviderScope.containerOf(context, listen: false).read(workspaceProvider);
   final choice = await showDialog<String>(
     context: context,
     builder: (context) {
@@ -35,8 +34,9 @@ Future<void> askOpenLink(BuildContext context, Uri uri) async {
   );
   switch (choice) {
     case 'tab':
-      openBrowserTab(tabs, '$uri');
-      tabs.gridOpen = false;
+      if (!context.mounted) return;
+      openBrowserTab(context, '$uri');
+      ProviderScope.containerOf(context, listen: false).read(workspaceProvider).gridOpen = false;
     case 'app':
       await launchUrl(uri, mode: LaunchMode.externalApplication);
   }

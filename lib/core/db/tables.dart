@@ -108,6 +108,22 @@ class Bookmarks extends Table with SyncedTable {
   TextColumn get name => text()();
 }
 
+/// A page saved in the in-app browser's bookmarks.
+class WebBookmarks extends Table with SyncedTable {
+  TextColumn get name => text()();
+  TextColumn get url => text()();
+}
+
+/// A login the in-app browser saved for a site: a login form's, or an HTTP authentication's ([httpAuth],
+/// for [realm]). The password lives in `SecretStore` as `web:<id>`.
+class WebLogins extends Table with SyncedTable {
+  /// `scheme://host:port` (always with the port: forwarded ports share `localhost`).
+  TextColumn get origin => text()();
+  BoolColumn get httpAuth => boolean().withDefault(const Constant(false))();
+  TextColumn get realm => text().withDefault(const Constant(''))();
+  TextColumn get username => text()();
+}
+
 /// A port forwarding rule on a saved connection (like `ssh -L`, `-R` or `-D`).
 class ForwardRules extends Table with SyncedTable {
   /// The host the rule belongs to (null only in rules made before 0.8, which the v6 migration fixes).

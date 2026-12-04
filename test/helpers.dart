@@ -106,6 +106,17 @@ Future<void> insertSamples(AppDatabase db, SecretStore secrets) async {
         host: 'proxy.example.com',
         username: const Value('dev'),
       ));
+  for (final (name, url) in [('Grafana', 'http://localhost:3000/d/home'), ('Router admin', 'http://localhost:8080/admin/')]) {
+    await db.into(db.webBookmarks).insert(WebBookmarksCompanion.insert(name: name, url: url, createdAt: now, updatedAt: now));
+  }
+  await db.into(db.webLogins).insert(WebLoginsCompanion.insert(
+        id: const Value('sample'),
+        origin: 'http://localhost:8080',
+        username: 'admin',
+        createdAt: now,
+        updatedAt: now,
+      ));
+  await secrets.write('web:sample', 'sample password');
 }
 
 /// Pumps until Drift streams and animations have settled (pumpAndSettle would spin on progress indicators).

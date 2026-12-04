@@ -3,6 +3,14 @@
 Each `## <version>` section becomes the GitHub release notes for that tag (tool/changelog.sh) and is
 shown in the app under Settings → App version. Write for people using the app, not for developers.
 
+## 0.13.0
+
+- **Bookmarks** in the in-app browser: ⋮ → Bookmark this page, and ⋮ → Bookmarks to open one. The address dialog lists them too (typing narrows them down), and a forwarding's menu offers the bookmarked pages on its port, e.g. its `/admin/` page.
+- **Saved logins** in the in-app browser: after you sign in on a page, a snackbar offers to save the login (or update its password). Next time the login form fills itself, also on pages that draw it later; ⋮ → Fill login picks another saved user. Each `host:port` is its own site, so forwarded ports don't mix up their logins. Passwords are kept in the device's secure storage.
+- Pages that ask for a browser sign-in (HTTP authentication: routers, Prometheus and the like) now get a sign-in dialog instead of failing; "Remember" signs in by itself next time.
+- Settings → Bookmarks and logins: edit and delete bookmarks, copy or delete saved passwords.
+- The address dialog uses the whole width of the screen.
+
 ## 0.12.2
 
 - Fix: nux could crash right when it started (more likely just after an update) while ZeroTier came up with networks it had joined before.

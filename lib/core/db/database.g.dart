@@ -4586,6 +4586,808 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
   }
 }
 
+class $WebBookmarksTable extends WebBookmarks
+    with TableInfo<$WebBookmarksTable, WebBookmark> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WebBookmarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, name, url];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'web_bookmarks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WebBookmark> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(
+        _urlMeta,
+        url.isAcceptableOrUnknown(data['url']!, _urlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WebBookmark map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WebBookmark(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      url: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}url'],
+      )!,
+    );
+  }
+
+  @override
+  $WebBookmarksTable createAlias(String alias) {
+    return $WebBookmarksTable(attachedDatabase, alias);
+  }
+}
+
+class WebBookmark extends DataClass implements Insertable<WebBookmark> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String name;
+  final String url;
+  const WebBookmark({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.name,
+    required this.url,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['name'] = Variable<String>(name);
+    map['url'] = Variable<String>(url);
+    return map;
+  }
+
+  WebBookmarksCompanion toCompanion(bool nullToAbsent) {
+    return WebBookmarksCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      name: Value(name),
+      url: Value(url),
+    );
+  }
+
+  factory WebBookmark.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WebBookmark(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      name: serializer.fromJson<String>(json['name']),
+      url: serializer.fromJson<String>(json['url']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'name': serializer.toJson<String>(name),
+      'url': serializer.toJson<String>(url),
+    };
+  }
+
+  WebBookmark copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? name,
+    String? url,
+  }) => WebBookmark(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    name: name ?? this.name,
+    url: url ?? this.url,
+  );
+  WebBookmark copyWithCompanion(WebBookmarksCompanion data) {
+    return WebBookmark(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      name: data.name.present ? data.name.value : this.name,
+      url: data.url.present ? data.url.value : this.url,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WebBookmark(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('name: $name, ')
+          ..write('url: $url')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, createdAt, updatedAt, name, url);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WebBookmark &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.name == this.name &&
+          other.url == this.url);
+}
+
+class WebBookmarksCompanion extends UpdateCompanion<WebBookmark> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> name;
+  final Value<String> url;
+  final Value<int> rowid;
+  const WebBookmarksCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.name = const Value.absent(),
+    this.url = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WebBookmarksCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required String name,
+    required String url,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       name = Value(name),
+       url = Value(url);
+  static Insertable<WebBookmark> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? name,
+    Expression<String>? url,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (name != null) 'name': name,
+      if (url != null) 'url': url,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WebBookmarksCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? name,
+    Value<String>? url,
+    Value<int>? rowid,
+  }) {
+    return WebBookmarksCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      name: name ?? this.name,
+      url: url ?? this.url,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WebBookmarksCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('name: $name, ')
+          ..write('url: $url, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WebLoginsTable extends WebLogins
+    with TableInfo<$WebLoginsTable, WebLogin> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WebLoginsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _httpAuthMeta = const VerificationMeta(
+    'httpAuth',
+  );
+  @override
+  late final GeneratedColumn<bool> httpAuth = GeneratedColumn<bool>(
+    'http_auth',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("http_auth" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _realmMeta = const VerificationMeta('realm');
+  @override
+  late final GeneratedColumn<String> realm = GeneratedColumn<String>(
+    'realm',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _usernameMeta = const VerificationMeta(
+    'username',
+  );
+  @override
+  late final GeneratedColumn<String> username = GeneratedColumn<String>(
+    'username',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    origin,
+    httpAuth,
+    realm,
+    username,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'web_logins';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WebLogin> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_originMeta);
+    }
+    if (data.containsKey('http_auth')) {
+      context.handle(
+        _httpAuthMeta,
+        httpAuth.isAcceptableOrUnknown(data['http_auth']!, _httpAuthMeta),
+      );
+    }
+    if (data.containsKey('realm')) {
+      context.handle(
+        _realmMeta,
+        realm.isAcceptableOrUnknown(data['realm']!, _realmMeta),
+      );
+    }
+    if (data.containsKey('username')) {
+      context.handle(
+        _usernameMeta,
+        username.isAcceptableOrUnknown(data['username']!, _usernameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usernameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WebLogin map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WebLogin(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      httpAuth: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}http_auth'],
+      )!,
+      realm: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}realm'],
+      )!,
+      username: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}username'],
+      )!,
+    );
+  }
+
+  @override
+  $WebLoginsTable createAlias(String alias) {
+    return $WebLoginsTable(attachedDatabase, alias);
+  }
+}
+
+class WebLogin extends DataClass implements Insertable<WebLogin> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// `scheme://host:port` (always with the port: forwarded ports share `localhost`).
+  final String origin;
+  final bool httpAuth;
+  final String realm;
+  final String username;
+  const WebLogin({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.origin,
+    required this.httpAuth,
+    required this.realm,
+    required this.username,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['origin'] = Variable<String>(origin);
+    map['http_auth'] = Variable<bool>(httpAuth);
+    map['realm'] = Variable<String>(realm);
+    map['username'] = Variable<String>(username);
+    return map;
+  }
+
+  WebLoginsCompanion toCompanion(bool nullToAbsent) {
+    return WebLoginsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      origin: Value(origin),
+      httpAuth: Value(httpAuth),
+      realm: Value(realm),
+      username: Value(username),
+    );
+  }
+
+  factory WebLogin.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WebLogin(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      origin: serializer.fromJson<String>(json['origin']),
+      httpAuth: serializer.fromJson<bool>(json['httpAuth']),
+      realm: serializer.fromJson<String>(json['realm']),
+      username: serializer.fromJson<String>(json['username']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'origin': serializer.toJson<String>(origin),
+      'httpAuth': serializer.toJson<bool>(httpAuth),
+      'realm': serializer.toJson<String>(realm),
+      'username': serializer.toJson<String>(username),
+    };
+  }
+
+  WebLogin copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? origin,
+    bool? httpAuth,
+    String? realm,
+    String? username,
+  }) => WebLogin(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    origin: origin ?? this.origin,
+    httpAuth: httpAuth ?? this.httpAuth,
+    realm: realm ?? this.realm,
+    username: username ?? this.username,
+  );
+  WebLogin copyWithCompanion(WebLoginsCompanion data) {
+    return WebLogin(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      httpAuth: data.httpAuth.present ? data.httpAuth.value : this.httpAuth,
+      realm: data.realm.present ? data.realm.value : this.realm,
+      username: data.username.present ? data.username.value : this.username,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WebLogin(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('httpAuth: $httpAuth, ')
+          ..write('realm: $realm, ')
+          ..write('username: $username')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, origin, httpAuth, realm, username);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WebLogin &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.origin == this.origin &&
+          other.httpAuth == this.httpAuth &&
+          other.realm == this.realm &&
+          other.username == this.username);
+}
+
+class WebLoginsCompanion extends UpdateCompanion<WebLogin> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> origin;
+  final Value<bool> httpAuth;
+  final Value<String> realm;
+  final Value<String> username;
+  final Value<int> rowid;
+  const WebLoginsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.httpAuth = const Value.absent(),
+    this.realm = const Value.absent(),
+    this.username = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WebLoginsCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required String origin,
+    this.httpAuth = const Value.absent(),
+    this.realm = const Value.absent(),
+    required String username,
+    this.rowid = const Value.absent(),
+  }) : createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       origin = Value(origin),
+       username = Value(username);
+  static Insertable<WebLogin> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? origin,
+    Expression<bool>? httpAuth,
+    Expression<String>? realm,
+    Expression<String>? username,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (origin != null) 'origin': origin,
+      if (httpAuth != null) 'http_auth': httpAuth,
+      if (realm != null) 'realm': realm,
+      if (username != null) 'username': username,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WebLoginsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? origin,
+    Value<bool>? httpAuth,
+    Value<String>? realm,
+    Value<String>? username,
+    Value<int>? rowid,
+  }) {
+    return WebLoginsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      origin: origin ?? this.origin,
+      httpAuth: httpAuth ?? this.httpAuth,
+      realm: realm ?? this.realm,
+      username: username ?? this.username,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (httpAuth.present) {
+      map['http_auth'] = Variable<bool>(httpAuth.value);
+    }
+    if (realm.present) {
+      map['realm'] = Variable<String>(realm.value);
+    }
+    if (username.present) {
+      map['username'] = Variable<String>(username.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WebLoginsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('origin: $origin, ')
+          ..write('httpAuth: $httpAuth, ')
+          ..write('realm: $realm, ')
+          ..write('username: $username, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4597,6 +5399,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BookmarksTable bookmarks = $BookmarksTable(this);
   late final $ForwardRulesTable forwardRules = $ForwardRulesTable(this);
   late final $WorkspacesTable workspaces = $WorkspacesTable(this);
+  late final $WebBookmarksTable webBookmarks = $WebBookmarksTable(this);
+  late final $WebLoginsTable webLogins = $WebLoginsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4610,6 +5414,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     bookmarks,
     forwardRules,
     workspaces,
+    webBookmarks,
+    webLogins,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7844,6 +8650,454 @@ typedef $$WorkspacesTableProcessedTableManager =
       Workspace,
       PrefetchHooks Function({bool connectionId})
     >;
+typedef $$WebBookmarksTableCreateCompanionBuilder =
+    WebBookmarksCompanion Function({
+      Value<String> id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      required String name,
+      required String url,
+      Value<int> rowid,
+    });
+typedef $$WebBookmarksTableUpdateCompanionBuilder =
+    WebBookmarksCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> name,
+      Value<String> url,
+      Value<int> rowid,
+    });
+
+class $$WebBookmarksTableFilterComposer
+    extends Composer<_$AppDatabase, $WebBookmarksTable> {
+  $$WebBookmarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WebBookmarksTableOrderingComposer
+    extends Composer<_$AppDatabase, $WebBookmarksTable> {
+  $$WebBookmarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WebBookmarksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WebBookmarksTable> {
+  $$WebBookmarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => column);
+}
+
+class $$WebBookmarksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WebBookmarksTable,
+          WebBookmark,
+          $$WebBookmarksTableFilterComposer,
+          $$WebBookmarksTableOrderingComposer,
+          $$WebBookmarksTableAnnotationComposer,
+          $$WebBookmarksTableCreateCompanionBuilder,
+          $$WebBookmarksTableUpdateCompanionBuilder,
+          (
+            WebBookmark,
+            BaseReferences<_$AppDatabase, $WebBookmarksTable, WebBookmark>,
+          ),
+          WebBookmark,
+          PrefetchHooks Function()
+        > {
+  $$WebBookmarksTableTableManager(_$AppDatabase db, $WebBookmarksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WebBookmarksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WebBookmarksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WebBookmarksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WebBookmarksCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                name: name,
+                url: url,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                required String name,
+                required String url,
+                Value<int> rowid = const Value.absent(),
+              }) => WebBookmarksCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                name: name,
+                url: url,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WebBookmarksTable, WebBookmark>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WebBookmarksTable,
+                    WebBookmark
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WebBookmarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WebBookmarksTable,
+      WebBookmark,
+      $$WebBookmarksTableFilterComposer,
+      $$WebBookmarksTableOrderingComposer,
+      $$WebBookmarksTableAnnotationComposer,
+      $$WebBookmarksTableCreateCompanionBuilder,
+      $$WebBookmarksTableUpdateCompanionBuilder,
+      (
+        WebBookmark,
+        BaseReferences<_$AppDatabase, $WebBookmarksTable, WebBookmark>,
+      ),
+      WebBookmark,
+      PrefetchHooks Function()
+    >;
+typedef $$WebLoginsTableCreateCompanionBuilder = WebLoginsCompanion Function({
+  Value<String> id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  required String origin,
+  Value<bool> httpAuth,
+  Value<String> realm,
+  required String username,
+  Value<int> rowid,
+});
+typedef $$WebLoginsTableUpdateCompanionBuilder = WebLoginsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String> origin,
+  Value<bool> httpAuth,
+  Value<String> realm,
+  Value<String> username,
+  Value<int> rowid,
+});
+
+class $$WebLoginsTableFilterComposer
+    extends Composer<_$AppDatabase, $WebLoginsTable> {
+  $$WebLoginsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get httpAuth => $composableBuilder(
+    column: $table.httpAuth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get realm => $composableBuilder(
+    column: $table.realm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WebLoginsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WebLoginsTable> {
+  $$WebLoginsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get httpAuth => $composableBuilder(
+    column: $table.httpAuth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get realm => $composableBuilder(
+    column: $table.realm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get username => $composableBuilder(
+    column: $table.username,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WebLoginsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WebLoginsTable> {
+  $$WebLoginsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<bool> get httpAuth =>
+      $composableBuilder(column: $table.httpAuth, builder: (column) => column);
+
+  GeneratedColumn<String> get realm =>
+      $composableBuilder(column: $table.realm, builder: (column) => column);
+
+  GeneratedColumn<String> get username =>
+      $composableBuilder(column: $table.username, builder: (column) => column);
+}
+
+class $$WebLoginsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WebLoginsTable,
+          WebLogin,
+          $$WebLoginsTableFilterComposer,
+          $$WebLoginsTableOrderingComposer,
+          $$WebLoginsTableAnnotationComposer,
+          $$WebLoginsTableCreateCompanionBuilder,
+          $$WebLoginsTableUpdateCompanionBuilder,
+          (WebLogin, BaseReferences<_$AppDatabase, $WebLoginsTable, WebLogin>),
+          WebLogin,
+          PrefetchHooks Function()
+        > {
+  $$WebLoginsTableTableManager(_$AppDatabase db, $WebLoginsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WebLoginsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WebLoginsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WebLoginsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<bool> httpAuth = const Value.absent(),
+                Value<String> realm = const Value.absent(),
+                Value<String> username = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WebLoginsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                origin: origin,
+                httpAuth: httpAuth,
+                realm: realm,
+                username: username,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                required String origin,
+                Value<bool> httpAuth = const Value.absent(),
+                Value<String> realm = const Value.absent(),
+                required String username,
+                Value<int> rowid = const Value.absent(),
+              }) => WebLoginsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                origin: origin,
+                httpAuth: httpAuth,
+                realm: realm,
+                username: username,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WebLoginsTable, WebLogin>(table),
+                  BaseReferences<_$AppDatabase, $WebLoginsTable, WebLogin>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WebLoginsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WebLoginsTable,
+      WebLogin,
+      $$WebLoginsTableFilterComposer,
+      $$WebLoginsTableOrderingComposer,
+      $$WebLoginsTableAnnotationComposer,
+      $$WebLoginsTableCreateCompanionBuilder,
+      $$WebLoginsTableUpdateCompanionBuilder,
+      (WebLogin, BaseReferences<_$AppDatabase, $WebLoginsTable, WebLogin>),
+      WebLogin,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7864,4 +9118,8 @@ class $AppDatabaseManager {
       $$ForwardRulesTableTableManager(_db, _db.forwardRules);
   $$WorkspacesTableTableManager get workspaces =>
       $$WorkspacesTableTableManager(_db, _db.workspaces);
+  $$WebBookmarksTableTableManager get webBookmarks =>
+      $$WebBookmarksTableTableManager(_db, _db.webBookmarks);
+  $$WebLoginsTableTableManager get webLogins =>
+      $$WebLoginsTableTableManager(_db, _db.webLogins);
 }

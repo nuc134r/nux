@@ -200,6 +200,12 @@ abstract class AppLocalizations {
   /// **'Upload {name}'**
   String activityUpload(String name);
 
+  /// No description provided for @addBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this page'**
+  String get addBookmark;
+
   /// No description provided for @addForward.
   ///
   /// In en, this message translates to:
@@ -410,6 +416,12 @@ abstract class AppLocalizations {
   /// **'Blame'**
   String get blame;
 
+  /// No description provided for @bookmarkAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked'**
+  String get bookmarkAdded;
+
   /// No description provided for @bookmarkFolder.
   ///
   /// In en, this message translates to:
@@ -451,6 +463,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browser'**
   String get browser;
+
+  /// No description provided for @browserData.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks and logins'**
+  String get browserData;
+
+  /// No description provided for @browserDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Of the in-app browser'**
+  String get browserDataHint;
 
   /// No description provided for @bytesCount.
   ///
@@ -728,6 +752,12 @@ abstract class AppLocalizations {
   /// **'{name} (copy)'**
   String copyOf(String name);
 
+  /// No description provided for @copyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get copyPassword;
+
   /// No description provided for @copyPath.
   ///
   /// In en, this message translates to:
@@ -895,6 +925,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The private key is erased from this device and removed from these hosts: {names}. Unless you have a copy, it cannot be recovered.'**
   String deleteKeyUsed(String names);
+
+  /// No description provided for @deleteLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the login of {user} for {site}?'**
+  String deleteLoginTitle(String user, String site);
 
   /// No description provided for @deleteProxyBody.
   ///
@@ -1136,6 +1172,12 @@ abstract class AppLocalizations {
   /// **'Edit as text'**
   String get editAsText;
 
+  /// No description provided for @editBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit bookmark'**
+  String get editBookmark;
+
   /// No description provided for @editForward.
   ///
   /// In en, this message translates to:
@@ -1363,6 +1405,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} file} other{{count} files}}'**
   String filesCount(int count);
+
+  /// No description provided for @fillLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill login'**
+  String get fillLogin;
 
   /// No description provided for @find.
   ///
@@ -1922,6 +1970,24 @@ abstract class AppLocalizations {
   /// **'{count} h ago'**
   String hoursAgo(int count);
 
+  /// No description provided for @httpAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP authentication'**
+  String get httpAuth;
+
+  /// No description provided for @httpAuthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {site}'**
+  String httpAuthTitle(String site);
+
+  /// No description provided for @httpAuthWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong username or password'**
+  String get httpAuthWrong;
+
   /// No description provided for @imageUnreadable.
   ///
   /// In en, this message translates to:
@@ -2408,6 +2474,12 @@ abstract class AppLocalizations {
   /// **'Warnings'**
   String get logWarnings;
 
+  /// No description provided for @loginSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Login saved'**
+  String get loginSaved;
+
   /// No description provided for @markResolved.
   ///
   /// In en, this message translates to:
@@ -2480,6 +2552,12 @@ abstract class AppLocalizations {
   /// **'This needs one of these on the server: {tools}'**
   String needsTool(String tools);
 
+  /// No description provided for @newBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bookmark'**
+  String get newBookmark;
+
   /// No description provided for @newBranch.
   ///
   /// In en, this message translates to:
@@ -2533,6 +2611,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next'**
   String get next;
+
+  /// No description provided for @noBookmarksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark a page from the ⋮ menu of a browser tab'**
+  String get noBookmarksHint;
+
+  /// No description provided for @noBookmarksYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet'**
+  String get noBookmarksYet;
 
   /// No description provided for @noChanges.
   ///
@@ -2606,6 +2696,12 @@ abstract class AppLocalizations {
   /// **'No proxies yet'**
   String get noProxiesYet;
 
+  /// No description provided for @noSavedLogins.
+  ///
+  /// In en, this message translates to:
+  /// **'Logins you save in browser tabs show up here'**
+  String get noSavedLogins;
+
   /// No description provided for @noStashes.
   ///
   /// In en, this message translates to:
@@ -2635,6 +2731,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No transfers'**
   String get noTransfers;
+
+  /// No description provided for @noUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'(no username)'**
+  String get noUsername;
 
   /// No description provided for @noWebView.
   ///
@@ -3350,6 +3452,12 @@ abstract class AppLocalizations {
   /// **'Remember for this workspace'**
   String get rememberForWorkspace;
 
+  /// No description provided for @rememberLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember'**
+  String get rememberLogin;
+
   /// No description provided for @rememberUntilClosed.
   ///
   /// In en, this message translates to:
@@ -3500,6 +3608,12 @@ abstract class AppLocalizations {
   /// **'Save to folder'**
   String get saveLogToFolder;
 
+  /// No description provided for @saveLoginQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the login for {site}?'**
+  String saveLoginQuestion(String site);
+
   /// No description provided for @savePassword.
   ///
   /// In en, this message translates to:
@@ -3535,6 +3649,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved {name}'**
   String savedFile(String name);
+
+  /// No description provided for @savedLogins.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved logins'**
+  String get savedLogins;
 
   /// No description provided for @searchHosts.
   ///
@@ -4394,6 +4514,12 @@ abstract class AppLocalizations {
   /// **'Opening the installer…'**
   String get updateInstalling;
 
+  /// No description provided for @updateLoginQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the password of {user} for {site}?'**
+  String updateLoginQuestion(String user, String site);
+
   /// No description provided for @updatePermission.
   ///
   /// In en, this message translates to:
@@ -4453,6 +4579,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{Upload {count} file to} other{Upload {count} files to}}'**
   String uploadSharedTitle(int count);
+
+  /// No description provided for @urlField.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get urlField;
 
   /// No description provided for @useKey.
   ///

@@ -8,7 +8,7 @@ export 'tables.dart' show newId, SyncedTable;
 
 part 'database.g.dart';
 
-@DriftDatabase(tables: [AppSettings, Connections, Identities, KnownHosts, Bookmarks, ForwardRules, Workspaces, Proxies])
+@DriftDatabase(tables: [AppSettings, Connections, Identities, KnownHosts, Bookmarks, ForwardRules, Workspaces, Proxies, WebBookmarks, WebLogins])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -17,7 +17,7 @@ class AppDatabase extends _$AppDatabase {
   // After a schema change: bump this, add the step below, dump the schema and regenerate the
   // migration test helpers (see CLAUDE.md).
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -47,6 +47,10 @@ class AppDatabase extends _$AppDatabase {
           if (from >= 5 && from < 8) await m.addColumn(forwardRules, forwardRules.direct);
           if (from < 9) await m.createTable(proxies);
           if (from >= 2 && from < 9) await m.addColumn(connections, connections.proxyId);
+          if (from < 10) {
+            await m.createTable(webBookmarks);
+            await m.createTable(webLogins);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');

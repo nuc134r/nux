@@ -407,6 +407,16 @@ void main() {
     'key': _Shot(ThemeMode.dark, Routes.key('sample')),
     'generate': const _Shot(ThemeMode.light, Routes.newKey),
     'proxy': _Shot(ThemeMode.dark, Routes.proxy('sample')),
+    'browser_data': const _Shot(ThemeMode.dark, Routes.browserData),
+    'browser_address': _Shot(
+      ThemeMode.light,
+      Routes.home,
+      act: (tester, c) async {
+        c.read(workspaceProvider).open(c.read(tabFactoryProvider).browser('http://localhost:8080/admin/'));
+        await settle(tester);
+        await tester.tap(find.text('localhost').first);
+      },
+    ),
     'desktop': _Shot(
       ThemeMode.dark,
       Routes.home,

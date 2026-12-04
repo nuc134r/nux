@@ -14,6 +14,7 @@ import '../../../core/platform/exits.dart';
 import '../../../core/widgets/nux_menu.dart';
 import '../../../l10n/l10n.dart';
 import '../../browser/domain/address.dart';
+import '../../browser/presentation/browser_dialogs.dart';
 import '../../browser/presentation/browser_tab.dart';
 import '../../connections/presentation/connection_actions.dart';
 import '../../files/presentation/incoming.dart';
@@ -246,7 +247,7 @@ class _Header extends ConsumerWidget {
                 label: l10n.newBrowserTab,
                 onSelected: () async {
                   final typed = await askAddress(context);
-                  if (typed != null) openBrowserTab(controller, '${addressToUri(typed)}');
+                  if (typed != null && context.mounted) openBrowserTab(context, '${addressToUri(typed)}');
                 },
               ),
               NuxMenuAction(

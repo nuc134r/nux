@@ -80,6 +80,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get addBookmark => 'Bookmark this page';
+
+  @override
   String get addForward => 'Add forwarding';
 
   @override
@@ -204,6 +207,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blame => 'Blame';
 
   @override
+  String get bookmarkAdded => 'Bookmarked';
+
+  @override
   String get bookmarkFolder => 'Bookmark this folder';
 
   @override
@@ -225,6 +231,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get browser => 'Browser';
+
+  @override
+  String get browserData => 'Bookmarks and logins';
+
+  @override
+  String get browserDataHint => 'Of the in-app browser';
 
   @override
   String bytesCount(String bytes) {
@@ -398,6 +410,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get copyPassword => 'Copy password';
+
+  @override
   String get copyPath => 'Copy path';
 
   @override
@@ -528,6 +543,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String deleteKeyUsed(String names) {
     return 'The private key is erased from this device and removed from these hosts: $names. Unless you have a copy, it cannot be recovered.';
+  }
+
+  @override
+  String deleteLoginTitle(String user, String site) {
+    return 'Delete the login of $user for $site?';
   }
 
   @override
@@ -667,6 +687,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editAsText => 'Edit as text';
+
+  @override
+  String get editBookmark => 'Edit bookmark';
 
   @override
   String get editForward => 'Edit forwarding';
@@ -811,6 +834,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fillLogin => 'Fill login';
 
   @override
   String get find => 'Find';
@@ -1182,6 +1208,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get httpAuth => 'HTTP authentication';
+
+  @override
+  String httpAuthTitle(String site) {
+    return 'Sign in to $site';
+  }
+
+  @override
+  String get httpAuthWrong => 'Wrong username or password';
+
+  @override
   String get imageUnreadable => 'This image could not be decoded';
 
   @override
@@ -1462,6 +1499,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logWarnings => 'Warnings';
 
   @override
+  String get loginSaved => 'Login saved';
+
+  @override
   String get markResolved => 'Save and mark resolved';
 
   @override
@@ -1510,6 +1550,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get newBookmark => 'Add bookmark';
+
+  @override
   String get newBranch => 'New branch';
 
   @override
@@ -1535,6 +1578,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get next => 'Next';
+
+  @override
+  String get noBookmarksHint =>
+      'Bookmark a page from the ⋮ menu of a browser tab';
+
+  @override
+  String get noBookmarksYet => 'No bookmarks yet';
 
   @override
   String get noChanges => 'No changes';
@@ -1576,6 +1626,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProxiesYet => 'No proxies yet';
 
   @override
+  String get noSavedLogins => 'Logins you save in browser tabs show up here';
+
+  @override
   String get noStashes => 'Nothing stashed';
 
   @override
@@ -1589,6 +1642,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTransfers => 'No transfers';
+
+  @override
+  String get noUsername => '(no username)';
 
   @override
   String get noWebView => 'Web pages are not shown on this device';
@@ -2005,6 +2061,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rememberForWorkspace => 'Remember for this workspace';
 
   @override
+  String get rememberLogin => 'Remember';
+
+  @override
   String get rememberUntilClosed => 'Remember until nux is closed';
 
   @override
@@ -2090,6 +2149,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveLogToFolder => 'Save to folder';
 
   @override
+  String saveLoginQuestion(String site) {
+    return 'Save the login for $site?';
+  }
+
+  @override
   String get savePassword => 'Save password';
 
   @override
@@ -2112,6 +2176,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String savedFile(String name) {
     return 'Saved $name';
   }
+
+  @override
+  String get savedLogins => 'Saved logins';
 
   @override
   String get searchHosts => 'Search hosts';
@@ -2628,6 +2695,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateInstalling => 'Opening the installer…';
 
   @override
+  String updateLoginQuestion(String user, String site) {
+    return 'Update the password of $user for $site?';
+  }
+
+  @override
   String get updatePermission => 'Allow nux to install apps, then try again';
 
   @override
@@ -2675,6 +2747,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get urlField => 'Address';
 
   @override
   String get useKey => 'Use this key';
