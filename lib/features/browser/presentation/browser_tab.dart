@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tab_switcher/tab_switcher.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../../app/router.dart';
 import '../../../core/db/database.dart';
@@ -15,6 +16,7 @@ import '../../workspace/data/tab_factory.dart';
 import '../../workspace/data/workspace.dart';
 import '../../workspace/domain/nux_tab.dart';
 import '../data/browser_repository.dart';
+import '../data/trusted_certificates.dart';
 import '../domain/address.dart';
 import '../domain/login_script.dart';
 import 'browser_dialogs.dart';
@@ -48,6 +50,15 @@ class BrowserTab extends NuxTab {
   /// A login the snackbar offers to save (not offered twice).
   String? _offered;
 
+  /// Why the page could not be opened (shown instead of a blank page); null while it loads or shows.
+  WebResourceError? loadError;
+
+  /// An address typed without `https://` that became https: opened over http if https does not answer.
+  String? _httpFallback;
+
+  /// Certificate questions being asked (by fingerprint): a page's many requests ask only once.
+  final _asking = <String, Future<bool>>{};
+
   /// Null where web views do not exist (tests, desktop for now).
   late final WebViewController? controller = WebViewPlatform.instance == null ? null : _create();
 
@@ -63,6 +74,12 @@ class BrowserTab extends NuxTab {
             progress = p;
             notifyListeners();
           },
+          onPageStarted: (_) {
+            loadError = null;
+            notifyListeners();
+          },
+          onWebResourceError: _loadFailed,
+          onSslAuthError: _certificateError,
           onUrlChange: (change) {
             if (change.url != null) _url = change.url!;
             notifyListeners();
@@ -85,10 +102,72 @@ class BrowserTab extends NuxTab {
 
   void go(String typed) {
     final uri = addressToUri(typed);
+    _httpFallback = uri.scheme == 'https' && !typed.trim().toLowerCase().startsWith('https:') ? '$uri' : null;
+    loadError = null;
     _url = '$uri';
     _title = null;
     controller?.loadRequest(uri);
     notifyListeners();
+  }
+
+  void reload() {
+    loadError = null;
+    notifyListeners();
+    if (_url.isNotEmpty) controller?.loadRequest(Uri.parse(_url));
+  }
+
+  void _loadFailed(WebResourceError error) {
+    if (error.isForMainFrame == false) return;
+    final failed = error.url ?? _url;
+    // Typed without a scheme: plenty of local sites speak only http.
+    final fallback = _httpFallback;
+    if (fallback != null && failed.startsWith(fallback) && error.errorType != WebResourceErrorType.hostLookup) {
+      _httpFallback = null;
+      _url = fallback.replaceFirst('https:', 'http:');
+      controller?.loadRequest(Uri.parse(_url));
+      notifyListeners();
+      return;
+    }
+    _ref
+        .read(logProvider)
+        .i('browser', 'Page not opened (${error.errorType?.name ?? error.errorCode}): ${error.description}');
+    _url = failed;
+    loadError = error;
+    progress = 100;
+    notifyListeners();
+  }
+
+  /// A certificate nothing vouches for (self-signed, expired, another name): trusted ones go on, others
+  /// are asked about.
+  Future<void> _certificateError(SslAuthError error) async {
+    final url = switch (error.platform) {
+      final AndroidSslAuthError a => a.url,
+      _ => _url,
+    };
+    final origin = webOrigin(url) ?? webOrigin(_url);
+    final der = error.certificate?.data;
+    if (origin == null) return error.cancel();
+    final fingerprint = der == null ? null : certificateFingerprint(der);
+    final trusted = _ref.read(trustedCertificatesProvider);
+    if (fingerprint != null && await trusted.isTrusted(origin, fingerprint)) return error.proceed();
+    final key = '$origin|$fingerprint';
+    final ok = await (_asking[key] ??= _askCertificate(origin, fingerprint, error.platform.description));
+    _asking.remove(key);
+    if (!ok) return error.cancel();
+    _httpFallback = null;
+    await error.proceed();
+  }
+
+  Future<bool> _askCertificate(String origin, String? fingerprint, String description) async {
+    final context = _viewContext ?? rootNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) =>
+          CertificateDialog(site: originLabel(origin), problem: description, fingerprint: fingerprint),
+    );
+    if (ok == true && fingerprint != null) await _ref.read(trustedCertificatesProvider).trust(origin, fingerprint);
+    return ok ?? false;
   }
 
   /// Watches the page's login forms; fills them with [login] (or the site's most recently used one).
@@ -245,7 +324,7 @@ class BrowserTab extends NuxTab {
           enabled: c != null,
           onSelected: () => c?.goForward(),
         ),
-        NuxMenuIcon(icon: Icons.refresh, tooltip: l10n.reloadPage, enabled: c != null, onSelected: () => c?.reload()),
+        NuxMenuIcon(icon: Icons.refresh, tooltip: l10n.reloadPage, enabled: c != null, onSelected: reload),
       ]),
       const NuxMenuDivider(),
       if (bookmark == null)
@@ -365,7 +444,11 @@ class _BrowserViewState extends ConsumerState<_BrowserView> {
             child: tab.progress < 100 ? LinearProgressIndicator(value: tab.progress / 100, minHeight: 2) : null,
           ),
           Expanded(
-            child: c == null ? Center(child: Text(l10n.webViewUnavailable)) : WebViewWidget(controller: c),
+            child: switch ((c, tab.loadError)) {
+              (null, _) => Center(child: Text(l10n.webViewUnavailable)),
+              (_, final error?) => _LoadError(tab: tab, error: error),
+              (final c?, null) => WebViewWidget(controller: c),
+            },
           ),
         ],
       ),
@@ -377,4 +460,49 @@ class _BrowserViewState extends ConsumerState<_BrowserView> {
 void openBrowserTab(BuildContext context, String url) {
   final container = ProviderScope.containerOf(context, listen: false);
   container.read(workspaceProvider).open(container.read(tabFactoryProvider).browser(url));
+}
+
+/// Why the page did not open, with Try again (and http for an https address).
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.tab, required this.error});
+
+  final BrowserTab tab;
+  final WebResourceError error;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final https = tab.url.startsWith('https:');
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off, size: 48, color: theme.colorScheme.error),
+            const SizedBox(height: 12),
+            Text(l10n.pageLoadFailed, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            SelectableText(tab.url, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            Text(error.description, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                if (https)
+                  OutlinedButton(
+                    onPressed: () => tab.go(tab.url.replaceFirst('https:', 'http:')),
+                    child: Text(l10n.openOverHttp),
+                  ),
+                FilledButton(onPressed: tab.reload, child: Text(l10n.tryAgain)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

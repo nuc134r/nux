@@ -7,6 +7,7 @@ import '../../../core/widgets/nux_menu.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../l10n/l10n.dart';
 import '../data/browser_repository.dart';
+import '../data/trusted_certificates.dart';
 import '../domain/address.dart';
 import 'browser_dialogs.dart';
 import 'browser_tab.dart';
@@ -21,6 +22,7 @@ class BrowserDataScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final bookmarks = ref.watch(webBookmarksProvider).value ?? const <WebBookmark>[];
     final logins = ref.watch(webLoginsProvider).value ?? const <WebLogin>[];
+    final trustedSites = ref.watch(trustedSitesProvider);
     final hint = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.browserData)),
@@ -136,6 +138,30 @@ class BrowserDataScreen extends ConsumerWidget {
                 ),
             ],
           ),
+          if (trustedSites.isNotEmpty)
+            Island(
+              title: l10n.trustedCertificates,
+              children: [
+                for (final site in trustedSites)
+                  Builder(
+                    builder: (context) => ListTile(
+                      leading: const Icon(Icons.gpp_maybe_outlined),
+                      title: Text(originLabel(site)),
+                      onTap: () => showNuxMenu(
+                        context,
+                        beside: true,
+                        (_) => [
+                          NuxMenuAction(
+                            icon: Icons.delete_outline,
+                            label: l10n.forget,
+                            onSelected: () => ref.read(trustedCertificatesProvider).forget(site),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
     );

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +8,8 @@ import 'package:nux/app/app.dart';
 import 'package:nux/app/router.dart';
 import 'package:nux/core/secure/secret_store.dart';
 import 'package:nux/features/browser/data/browser_repository.dart';
+import 'package:nux/features/browser/data/trusted_certificates.dart';
+import 'package:nux/features/settings/data/settings_repository.dart';
 import 'package:nux/features/browser/domain/address.dart';
 import 'package:nux/features/browser/domain/login_script.dart';
 import 'package:nux/features/browser/presentation/browser_dialogs.dart';
@@ -16,6 +20,8 @@ import 'package:nux/features/workspace/data/workspace.dart';
 import 'helpers.dart';
 
 void main() {
+  certificateTests();
+
   test('origins keep the port; labels drop default ones', () {
     expect(webOrigin('http://localhost:8080/admin?x=1'), 'http://localhost:8080');
     expect(webOrigin('https://example.com/a'), 'https://example.com:443');
@@ -171,5 +177,50 @@ void main() {
     final tab = c.read(tabFactoryProvider).browser('http://localhost:8080/x');
     final restored = c.read(tabFactoryProvider).restore(tab.toJson());
     expect((restored! as BrowserTab).url, 'http://localhost:8080/x');
+  });
+}
+
+void certificateTests() {
+  test('trusted certificates: per site and fingerprint', () async {
+    final db = memoryDb();
+    addTearDown(db.close);
+    final trusted = TrustedCertificates(SettingsRepository(db));
+    final fp = certificateFingerprint(Uint8List.fromList([1, 2, 3]));
+    expect(fp, matches(RegExp(r'^([0-9A-F]{2}:){31}[0-9A-F]{2}$')));
+    expect(await trusted.isTrusted('https://localhost:8443', fp), isFalse);
+    await trusted.trust('https://localhost:8443', fp);
+    expect(await trusted.isTrusted('https://localhost:8443', fp), isTrue);
+    expect(await trusted.isTrusted('https://localhost:9443', fp), isFalse, reason: 'another site');
+    expect(await trusted.isTrusted('https://localhost:8443', 'AA'), isFalse, reason: 'a new certificate is asked about');
+    await trusted.forget('https://localhost:8443');
+    expect(await trusted.all(), isEmpty);
+  });
+
+  testWidgets('an untrusted certificate is asked about, with its fingerprint', (tester) async {
+    final c = ProviderContainer(overrides: testOverrides());
+    addTearDown(c.dispose);
+    await tester.runAsync(() => c.read(trustedCertificatesProvider).trust('https://localhost:8443', 'AB:CD'));
+    await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const NuxApp()));
+    await settle(tester);
+    bool? answer;
+    showDialog<bool>(
+      context: tester.element(find.byType(Navigator).first),
+      builder: (_) => const CertificateDialog(site: 'localhost:8443', problem: 'The certificate is not trusted.', fingerprint: 'AB:CD'),
+    ).then((a) => answer = a);
+    await settle(tester);
+    expect(find.text('Untrusted certificate: localhost:8443'), findsOneWidget);
+    expect(find.text('AB:CD'), findsOneWidget);
+    await tester.tap(find.text('Trust'));
+    await settle(tester);
+    expect(answer, isTrue);
+
+    GoRouter.of(tester.element(find.byType(Navigator).first)).push(Routes.browserData);
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text('localhost:8443'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('localhost:8443'));
+    await settle(tester);
+    await tester.tap(find.text('Forget'));
+    await settle(tester);
+    expect(find.text('localhost:8443'), findsNothing);
   });
 }

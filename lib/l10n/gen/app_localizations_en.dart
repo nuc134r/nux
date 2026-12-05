@@ -270,6 +270,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carryThem => 'Carry over';
 
   @override
+  String get certFingerprint => 'SHA-256 fingerprint';
+
+  @override
+  String get certUntrustedBody =>
+      'The connection is encrypted, but nothing vouches for this certificate (it is self-signed, expired or made for another name). Trust it only if it is your own server\'s.';
+
+  @override
+  String certUntrustedTitle(String site) {
+    return 'Untrusted certificate: $site';
+  }
+
+  @override
   String get change => 'Change';
 
   @override
@@ -1726,6 +1738,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openLinkQuestion => 'Open this link?';
 
   @override
+  String get openOverHttp => 'Open over http';
+
+  @override
   String get openReleasePage => 'Open release page';
 
   @override
@@ -1766,6 +1781,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ownerLabel => 'Owner';
+
+  @override
+  String get pageLoadFailed => 'Could not open the page';
 
   @override
   String partiallyLoaded(String loaded, String total) {
@@ -2624,6 +2642,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String transfersActive(int count) {
     return '$count active';
   }
+
+  @override
+  String get trustCertificate => 'Trust';
+
+  @override
+  String get trustedCertificates => 'Trusted certificates';
 
   @override
   String get tryAgain => 'Try again';

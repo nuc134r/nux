@@ -186,6 +186,16 @@
   "cannotWriteContent": "The app that opened this file does not let nux change it. Share it to save a copy elsewhere.",
   "cannotWriteTitle": "No permission to write",
   "carryThem": "Carry over",
+  "certFingerprint": "SHA-256 fingerprint",
+  "certUntrustedBody": "The connection is encrypted, but nothing vouches for this certificate (it is self-signed, expired or made for another name). Trust it only if it is your own server's.",
+  "certUntrustedTitle": "Untrusted certificate: {site}",
+  "@certUntrustedTitle": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "change": "Change",
   "changedOnServer": "Changed on the server",
   "changedOnServerBody": "{name} was changed on the server after you opened it. Overwrite it with your version, or discard your changes and load the new one?",
@@ -1201,6 +1211,7 @@
   "openInOtherApp": "Open in another app",
   "openInTab": "In a tab",
   "openLinkQuestion": "Open this link?",
+  "openOverHttp": "Open over http",
   "openReleasePage": "Open release page",
   "openTerminal": "Open terminal",
   "openTerminalHere": "Open terminal here",
@@ -1215,6 +1226,7 @@
   "outdent": "Outdent",
   "overwrite": "Overwrite",
   "ownerLabel": "Owner",
+  "pageLoadFailed": "Could not open the page",
   "partiallyLoaded": "Showing the first {loaded} of {total}",
   "@partiallyLoaded": {
     "placeholders": {
@@ -1684,6 +1696,8 @@
       }
     }
   },
+  "trustCertificate": "Trust",
+  "trustedCertificates": "Trusted certificates",
   "tryAgain": "Try again",
   "udpNeedsHostItself": "UDP goes straight over ZeroTier, so only to a port of {host} itself",
   "@udpNeedsHostItself": {

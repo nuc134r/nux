@@ -245,3 +245,49 @@ class _HttpLoginDialogState extends State<HttpLoginDialog> {
     );
   }
 }
+
+/// Asks whether to trust a certificate nothing vouches for; true to trust it (and remember it, when
+/// there is a [fingerprint]).
+class CertificateDialog extends StatelessWidget {
+  const CertificateDialog({super.key, required this.site, required this.problem, this.fingerprint});
+
+  final String site;
+
+  /// What is wrong with it (from the web view).
+  final String problem;
+  final String? fingerprint;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return AlertDialog(
+      insetPadding: _wideInsets,
+      icon: Icon(Icons.gpp_maybe_outlined, color: theme.colorScheme.error),
+      title: Text(l10n.certUntrustedTitle(site)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(problem, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Text(l10n.certUntrustedBody),
+            if (fingerprint != null) ...[
+              const SizedBox(height: 12),
+              Text(l10n.certFingerprint, style: theme.textTheme.labelMedium),
+              SelectableText(fingerprint!, style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace')),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(fingerprint == null ? l10n.continueAction : l10n.trustCertificate),
+        ),
+      ],
+    );
+  }
+}

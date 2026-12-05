@@ -524,6 +524,24 @@ abstract class AppLocalizations {
   /// **'Carry over'**
   String get carryThem;
 
+  /// No description provided for @certFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 fingerprint'**
+  String get certFingerprint;
+
+  /// No description provided for @certUntrustedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection is encrypted, but nothing vouches for this certificate (it is self-signed, expired or made for another name). Trust it only if it is your own server\'s.'**
+  String get certUntrustedBody;
+
+  /// No description provided for @certUntrustedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Untrusted certificate: {site}'**
+  String certUntrustedTitle(String site);
+
   /// No description provided for @change.
   ///
   /// In en, this message translates to:
@@ -2888,6 +2906,12 @@ abstract class AppLocalizations {
   /// **'Open this link?'**
   String get openLinkQuestion;
 
+  /// No description provided for @openOverHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open over http'**
+  String get openOverHttp;
+
   /// No description provided for @openReleasePage.
   ///
   /// In en, this message translates to:
@@ -2971,6 +2995,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Owner'**
   String get ownerLabel;
+
+  /// No description provided for @pageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the page'**
+  String get pageLoadFailed;
 
   /// No description provided for @partiallyLoaded.
   ///
@@ -4411,6 +4441,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} active'**
   String transfersActive(int count);
+
+  /// No description provided for @trustCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust'**
+  String get trustCertificate;
+
+  /// No description provided for @trustedCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted certificates'**
+  String get trustedCertificates;
 
   /// No description provided for @tryAgain.
   ///

@@ -3,6 +3,12 @@
 Each `## <version>` section becomes the GitHub release notes for that tag (tool/changelog.sh) and is
 shown in the app under Settings → App version. Write for people using the app, not for developers.
 
+## 0.13.1
+
+- In-app browser: sites with a self-signed (or expired, or wrong-name) certificate now ask whether to trust it instead of showing a blank page. A trusted certificate is remembered for that `host:port` until it changes; Settings → Bookmarks and logins lists the sites and can forget them.
+- A page that cannot be opened shows why (with Try again, and "Open over http" for https addresses) instead of staying blank.
+- An address typed without `https://` (e.g. `nas.example.com`) is opened over http when https does not answer.
+
 ## 0.13.0
 
 - **Bookmarks** in the in-app browser: ⋮ → Bookmark this page, and ⋮ → Bookmarks to open one. The address dialog lists them too (typing narrows them down), and a forwarding's menu offers the bookmarked pages on its port, e.g. its `/admin/` page.

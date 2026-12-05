@@ -272,6 +272,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get carryThem => 'Перенести';
 
   @override
+  String get certFingerprint => 'Отпечаток SHA-256';
+
+  @override
+  String get certUntrustedBody =>
+      'Соединение шифруется, но за этот сертификат никто не ручается (он самоподписанный, просрочен или выдан на другое имя). Доверяйте ему, только если это ваш сервер.';
+
+  @override
+  String certUntrustedTitle(String site) {
+    return 'Недоверенный сертификат: $site';
+  }
+
+  @override
   String get change => 'Изменить';
 
   @override
@@ -1749,6 +1761,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get openLinkQuestion => 'Открыть ссылку?';
 
   @override
+  String get openOverHttp => 'Открыть по http';
+
+  @override
   String get openReleasePage => 'Открыть страницу релиза';
 
   @override
@@ -1789,6 +1804,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ownerLabel => 'Владелец';
+
+  @override
+  String get pageLoadFailed => 'Не удалось открыть страницу';
 
   @override
   String partiallyLoaded(String loaded, String total) {
@@ -2663,6 +2681,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String transfersActive(int count) {
     return 'активных: $count';
   }
+
+  @override
+  String get trustCertificate => 'Доверять';
+
+  @override
+  String get trustedCertificates => 'Доверенные сертификаты';
 
   @override
   String get tryAgain => 'Повторить';
