@@ -100,17 +100,25 @@ class TabSwitcher extends StatefulWidget {
   static bool isActive(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ActiveTab>()?.active ?? true;
 
+  /// Whether the tab content around [context] is on screen: the one in front, or a neighbour being swiped
+  /// in. Live tabs stay mounted while hidden; content that draws by itself (a platform view such as a web
+  /// page, which makes the app draw a frame for each of its own) should step out while this is false.
+  /// True outside a [TabSwitcher].
+  static bool isVisible(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ActiveTab>()?.visible ?? true;
+
   @override
   State<TabSwitcher> createState() => _TabSwitcherState();
 }
 
 class _ActiveTab extends InheritedWidget {
-  const _ActiveTab({required this.active, required super.child});
+  const _ActiveTab({required this.active, required this.visible, required super.child});
 
   final bool active;
+  final bool visible;
 
   @override
-  bool updateShouldNotify(_ActiveTab old) => active != old.active;
+  bool updateShouldNotify(_ActiveTab old) => active != old.active || visible != old.visible;
 }
 
 class _TabSwitcherState extends State<TabSwitcher> {
@@ -578,6 +586,7 @@ class _Slot extends StatelessWidget {
             canRequestFocus: active,
             child: _ActiveTab(
               active: active,
+              visible: visible,
               child: Transform.translate(offset: Offset(offset, 0), child: child),
             ),
           ),

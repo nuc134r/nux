@@ -470,7 +470,11 @@ class _BrowserViewState extends ConsumerState<_BrowserView> {
             child: switch ((c, tab.loadError)) {
               (null, _) => Center(child: Text(l10n.webViewUnavailable)),
               (_, final error?) => _LoadError(tab: tab, error: error),
-              (final c?, null) => WebViewWidget(controller: c),
+              // Hidden (another tab in front, or the grid): the page steps out of the app, or every frame it
+              // draws (an animation, a video) makes the whole app draw one. It keeps its page and history,
+              // and Chromium pauses its animations while it is not shown.
+              (final c?, null) when TabSwitcher.isVisible(context) => WebViewWidget(controller: c),
+              (_?, null) => const SizedBox.expand(),
             },
           ),
         ],

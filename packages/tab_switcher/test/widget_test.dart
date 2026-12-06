@@ -36,6 +36,23 @@ void main() {
     expect(find.text('a:0'), findsOneWidget, reason: 'a was parked, so its widget state is gone');
   });
 
+  testWidgets('live tabs know whether they are on screen', (tester) async {
+    final c = TabSwitcherController(keepAlive: 1);
+    addTearDown(c.dispose);
+    final seen = <String, bool>{};
+    final a = _VisibilityTab('a', seen), b = _VisibilityTab('b', seen);
+    c.open(a);
+    c.open(b);
+    await tester.pumpWidget(app(c));
+    expect(seen, {'a': false, 'b': true});
+    c.select(a);
+    await tester.pump();
+    expect(seen, {'a': true, 'b': false});
+    c.gridOpen = true;
+    await tester.pump();
+    expect(seen, {'a': false, 'b': false}, reason: 'under the grid nothing is on screen');
+  });
+
   testWidgets('grid: open with the count button, select, close with undo', (tester) async {
     final c = TabSwitcherController();
     addTearDown(c.dispose);
@@ -335,4 +352,18 @@ void main() {
     expect(c.tabs.first.id, 'c');
     expect(find.byType(BottomSheet), findsNothing);
   });
+}
+
+class _VisibilityTab extends CounterTab {
+  _VisibilityTab(super.id, this.seen);
+
+  final Map<String, bool> seen;
+
+  @override
+  Widget buildContent(BuildContext context) => Builder(
+    builder: (context) {
+      seen[id] = TabSwitcher.isVisible(context);
+      return const SizedBox();
+    },
+  );
 }

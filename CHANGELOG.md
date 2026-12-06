@@ -3,6 +3,10 @@
 Each `## <version>` section becomes the GitHub release notes for that tag (tool/changelog.sh) and is
 shown in the app under Settings → App version. Write for people using the app, not for developers.
 
+## 0.13.3
+
+- A web page that animates (or plays a video) in a browser tab no longer slows the whole app down while another tab is in front or the tab overview is open. Hidden pages now step out of the app until you come back to them (they keep their page and history), and their animations pause meanwhile.
+
 ## 0.13.2
 
 - Smoother with browser tabs open, also in the background: a loading page no longer rebuilds the whole app (each step of its progress saved the open tabs, and every saved tab session made the app, terminals and editors redraw).
