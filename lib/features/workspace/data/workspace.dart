@@ -13,7 +13,7 @@ import 'tab_factory.dart';
 import 'workspace_repository.dart';
 
 /// The tabs outside any workspace (also where sessions from before workspaces were saved).
-const _sessionKey = 'tabs.session';
+const _sessionKey = SettingsRepository.sessionKeyPrefix;
 const _currentKey = 'workspace.current';
 
 String _sessionKeyOf(String? workspaceId) => workspaceId == null ? _sessionKey : '$_sessionKey.$workspaceId';
@@ -105,6 +105,7 @@ class WorkspaceSwitcher extends ChangeNotifier {
   Future<void> delete(String id) async {
     if (id == _currentId) await switchTo(null);
     _parked.remove(id)?.dispose();
+    _saved.remove(_sessionKeyOf(id));
     await settings.set(_sessionKeyOf(id), null);
     await repository.delete(id);
     notifyListeners();
@@ -134,6 +135,9 @@ class WorkspaceSwitcher extends ChangeNotifier {
     controller.open(ws == null ? factory().hosts() : factory().files(ws.connectionId, path: ws.rootPath));
   }
 
+  /// What was saved last, per session key.
+  final _saved = <String, String>{};
+
   void _scheduleSave() {
     if (_switching) return;
     _debounce?.cancel();
@@ -143,17 +147,19 @@ class WorkspaceSwitcher extends ChangeNotifier {
   void _saveNow() {
     _debounce?.cancel();
     final tabs = controller.tabs.whereType<NuxTab>();
-    settings.set(
-      _sessionKeyOf(_currentId),
-      jsonEncode({
-        'tabs': [for (final t in tabs) t.toJson()],
-        'pinned': [
-          for (final t in tabs)
-            if (controller.isPinned(t)) t.id,
-        ],
-        'current': controller.current?.id,
-      }),
-    );
+    final key = _sessionKeyOf(_currentId);
+    final json = jsonEncode({
+      'tabs': [for (final t in tabs) t.toJson()],
+      'pinned': [
+        for (final t in tabs)
+          if (controller.isPinned(t)) t.id,
+      ],
+      'current': controller.current?.id,
+    });
+    // Tabs notify for many things that do not change what is saved (a page loading, for one).
+    if (_saved[key] == json) return;
+    _saved[key] = json;
+    settings.set(key, json);
   }
 
   @override

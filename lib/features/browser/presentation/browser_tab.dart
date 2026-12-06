@@ -39,7 +39,10 @@ class BrowserTab extends NuxTab {
 
   String _url;
   String? _title;
-  int progress = 100;
+
+  /// Loading progress (0–100). Its own notifier: only the progress bar follows it, not the tab (whose
+  /// changes rebuild the tab strip and save the session).
+  final progress = ValueNotifier(100);
 
   /// The page's widget, while it is shown (for snackbars and dialogs).
   BuildContext? _viewContext;
@@ -71,24 +74,23 @@ class BrowserTab extends NuxTab {
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (p) {
-            progress = p;
-            notifyListeners();
+            if (!_disposed) progress.value = p;
           },
           onPageStarted: (_) {
+            if (loadError == null) return;
             loadError = null;
             notifyListeners();
           },
           onWebResourceError: _loadFailed,
           onSslAuthError: _certificateError,
           onUrlChange: (change) {
-            if (change.url != null) _url = change.url!;
-            notifyListeners();
+            if (change.url != null) _setPage(url: change.url!);
           },
           onPageFinished: (url) async {
-            _url = url;
+            if (_disposed) return;
+            progress.value = 100;
             _authAnswered.clear();
-            _title = await controller?.getTitle();
-            notifyListeners();
+            _setPage(url: url, title: await controller?.getTitle());
             await _runLoginScript(url);
           },
           onHttpAuthRequest: _httpAuth,
@@ -99,6 +101,23 @@ class BrowserTab extends NuxTab {
   }
 
   String get url => _url;
+
+  /// Notifies only when the address or the title really changed (pages report the same ones often).
+  void _setPage({required String url, String? title}) {
+    final changed = url != _url || (title != null && title != _title);
+    _url = url;
+    if (title != null) _title = title;
+    if (changed) notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    progress.dispose();
+    super.dispose();
+  }
 
   void go(String typed) {
     final uri = addressToUri(typed);
@@ -133,7 +152,7 @@ class BrowserTab extends NuxTab {
         .i('browser', 'Page not opened (${error.errorType?.name ?? error.errorCode}): ${error.description}');
     _url = failed;
     loadError = error;
-    progress = 100;
+    if (!_disposed) progress.value = 100;
     notifyListeners();
   }
 
@@ -441,7 +460,11 @@ class _BrowserViewState extends ConsumerState<_BrowserView> {
         children: [
           SizedBox(
             height: 2,
-            child: tab.progress < 100 ? LinearProgressIndicator(value: tab.progress / 100, minHeight: 2) : null,
+            child: ValueListenableBuilder(
+              valueListenable: tab.progress,
+              builder: (context, p, _) =>
+                  p < 100 ? LinearProgressIndicator(value: p / 100, minHeight: 2) : const SizedBox(),
+            ),
           ),
           Expanded(
             child: switch ((c, tab.loadError)) {

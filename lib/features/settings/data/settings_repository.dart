@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -125,8 +126,22 @@ class SettingsRepository {
 
   final AppDatabase _db;
 
-  Stream<AppSettingsState> watch() =>
-      _db.select(_db.appSettings).watch().map((rows) => AppSettingsState({for (final r in rows) r.key: r.value}));
+  /// Settings as they change. Saved tab sessions (written on every tab change) are left out, and
+  /// nothing is emitted when nothing else changed: everything that watches settings (the app itself,
+  /// terminals, editors) would rebuild.
+  Stream<AppSettingsState> watch() => _db
+      .select(_db.appSettings)
+      .watch()
+      .map(
+        (rows) => AppSettingsState({
+          for (final r in rows)
+            if (!r.key.startsWith(sessionKeyPrefix)) r.key: r.value,
+        }),
+      )
+      .distinct((a, b) => mapEquals(a.values, b.values));
+
+  /// Keys of saved tab sessions (`tabs.session`, `tabs.session.<workspace id>`).
+  static const sessionKeyPrefix = 'tabs.session';
 
   Future<AppSettingsState> load() async =>
       AppSettingsState({for (final r in await _db.select(_db.appSettings).get()) r.key: r.value});
